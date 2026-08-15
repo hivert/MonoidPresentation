@@ -61,9 +61,9 @@ Fact natint_eq_axiom : Equality.axiom PrimInt63.eqb.
 Proof. by move=> i j; apply (iffP idP); rewrite -eqb_spec. Qed.
 HB.instance Definition _ := hasDecEq.Build int natint_eq_axiom.
 
-Lemma le0Z x : BinInt.Z.le 0 φ(x).
+Lemma le0Z x : BinInt.Z.le 0 (φ x).
 Proof. by have [] := to_Z_bounded x. Qed.
-Lemma ltZwB x : BinInt.Z.lt φ(x) wB.
+Lemma ltZwB x : BinInt.Z.lt (φ x) wB.
 Proof. by have [] := to_Z_bounded x. Qed.
 Hint Resolve le0Z ltZwB : core.
 

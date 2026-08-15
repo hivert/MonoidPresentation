@@ -66,7 +66,9 @@ Proof. by rewrite enumT /= unlock /=. Qed.
 Lemma enum_SInE :
   enum {: 'BI_n} =
     [seq (true, i) | i <- enum 'I_n] ++ [seq (false, i) | i <- enum 'I_n].
-Proof. by rewrite enumT /= unlock /= /prod_enum /= enum_bool /= cats0. Qed.
+Proof.
+by rewrite [LHS]enumT /= !unlock /= /prod_enum /= enum_bool /= cats0.
+Qed.
 
 Lemma mem_swapsetE bi S :
   (bi \in [set swapsign x | x in S]) = (swapsign bi \in S).
