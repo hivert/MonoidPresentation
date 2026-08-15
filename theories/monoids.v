@@ -94,14 +94,21 @@ Proof. by move=> x y; apply: val_inj; rewrite !gmulfM mulgC. Qed.
 HB.instance Definition _ := Magma_hasCommutativeMul.Build U mulgC.
 HB.end.
 
-(* Monoid structure on (seq T) for T a choiceType, aka the free monoid *)
-Definition FreeMonoidT (a : choiceType) := seq a.
-HB.instance Definition _ (a : choiceType) := Choice.on (FreeMonoidT a).
-HB.instance Definition _ (a : choiceType) :=
-  isMonoid.Build (FreeMonoidT a) (@catA a) (@cat0s a) (@cats0 a).
 
+Definition FreeMonoidT (a : choiceType) := seq a.
 Notation "{ 'freemon' T }" := (FreeMonoidT T).
 Notation "[fmon x ]" := ([:: x] : {freemon _}).
+
+(* Monoid structure on (seq T) for T a choiceType, aka the free monoid *)
+Section Canonicals.
+Variable a : choiceType.
+HB.instance Definition _ := Choice.on {freemon a}.
+HB.instance Definition _ :=
+  isMonoid.Build {freemon a} (@catA a) (@cat0s a) (@cats0 a).
+HB.instance Definition _ := hasInv.Build {freemon a} rev.
+HB.instance Definition _ :=
+  Monoid_isStarMonoid.Build {freemon a} revK (@rev_cat a).
+End Canonicals.
 
 Lemma FreeMonoidE (a : choiceType) (x : {freemon a}) :
   x = \prod_(i <- x) [fmon i].
@@ -701,6 +708,11 @@ case eqx : (pinv s y) => [x|//] /=.
 by have/eqP := eqx; rewrite pinvP => /eqP ->.
 Qed.
 
+HB.instance Definition _ := hasInv.Build {pperm T} pinv.
+HB.instance Definition _ :=
+  Monoid_isStarMonoid.Build {pperm T} pinvK pinvM.
+
+
 (* The inverse is unique, i.e. {pperm T} is an inverse monoid *)
 Lemma permVE s t : s * t * s = s -> t * s * t = t -> t = pinv s.
 Proof.
@@ -965,6 +977,10 @@ apply/mulrelP/mulrelP => [[z yz_in_f zx_in_g] | [z]].
   by exists z; rewrite dualrelE.
 by rewrite !dualrelE => [zx_in_g yz_in_f]; exists z.
 Qed.
+
+HB.instance Definition _ := hasInv.Build {relat T} dualrel.
+HB.instance Definition _ :=
+  Monoid_isStarMonoid.Build {relat T} dualrelK dualrelM.
 
 End RelatTheory.
 
