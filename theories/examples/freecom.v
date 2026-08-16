@@ -201,7 +201,7 @@ Section FreeCommutativeMonoidTuple.
 Variable n : nat.
 
 Definition FCMT := n.-tuple nat.
-Local Notation FCMTP := (FCM_pres n).
+Local Abbreviation FCMTP := (FCM_pres n).
 
 Implicit Types (x y z : FCMT).
 

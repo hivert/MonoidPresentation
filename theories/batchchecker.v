@@ -36,7 +36,7 @@ Context {Alph : choiceType}.
 
 Implicit Type (u v w : word Alph).
 Implicit Type (P : pres Alph).
-Local Notation word := (word Alph).
+Local Abbreviation word := (word Alph).
 
 Definition switch (a b x : Alph) := if x == a then b else if x == b then a else x.
 Lemma switchK a b : involutive (switch a b).

@@ -2312,4 +2312,4 @@ End RenameGenDefs.
 
 Arguments Pres {A}.
 
-Notation make_pres g r := (@Pres _ g r erefl erefl).
+Abbreviation make_pres g r := (@Pres _ g r erefl erefl).

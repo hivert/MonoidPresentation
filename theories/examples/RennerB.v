@@ -554,7 +554,7 @@ End HalfPerm.
 Section Cardinality.
 
 Variable n0 : nat.
-Notation n := (n0.+1).
+Local Abbreviation n := (n0.+1).
 Implicit Types (r s t : 'RB_n) (i j : 'BI_n).
 
 Lemma disjjoint_perm_half :

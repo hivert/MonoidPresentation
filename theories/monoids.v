@@ -577,7 +577,7 @@ rewrite onthE (nth_map x) /=.
 by congr (Some (nth _ _ (perm_pdom _ _))); apply: val_inj.
 Qed.
 
-Local Notation SP := {x : {set T} & 'S_#|x|}.
+Local Abbreviation SP := {x : {set T} & 'S_#|x|}.
 Definition pptriple := (SP * {set T})%type.
 Definition to_pptriple s : pptriple :=
   (existT (fun x : {set T} => 'S_#|x|) (pdom s) (perm_pdom s), pcodom s).

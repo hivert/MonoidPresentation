@@ -34,9 +34,7 @@ Unset Printing Implicit Defensive.
 
 Local Open Scope uint63_scope.
 
-
-Local Notation wBnat := (BinInt.Z.to_nat wB).
-
+Local Abbreviation wBnat := (BinInt.Z.to_nat wB).
 
 Lemma lt_lenght_wB (T : Type) (a : array T) : to_nat (length a) < wBnat.
 Proof.
@@ -132,7 +130,7 @@ Definition flarray_tr (istrie : trie -> bool) (a : array trie) :=
     all (fun i => istrie a.[(of_nat i)]) (iota 0 (to_nat trielen))].
 Fixpoint is_fltrie t : bool :=
   if t is Trie v a then flarray_tr is_fltrie a else true.
-Notation flarray := (flarray_tr is_fltrie).
+Local Abbreviation flarray := (flarray_tr is_fltrie).
 
 Lemma flarrayP (istrie : trie -> bool) (a : array trie) :
   reflect [/\ length a = 0 \/ length a = trielen,

@@ -129,7 +129,7 @@ Lemma wf_ltint : well_founded (<%O : rel int).
 Proof. by apply: (wf_f _ wf_ltnat) => x y; rewrite ltEint; apply. Qed.
 
 
-Notation wBnat := (BinInt.Z.to_nat wB).
+Abbreviation wBnat := (BinInt.Z.to_nat wB).
 
 Lemma to_nat0 : to_nat 0 = 0%N.
 Proof. by []. Qed.
