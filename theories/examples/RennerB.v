@@ -18,7 +18,7 @@ From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq tuple.
 From mathcomp Require Import choice bigop fintype finfun finset ssralg monoid.
 From mathcomp Require Import fingroup perm binomial.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 Set Implicit Arguments.
 Unset Strict Implicit.
@@ -37,7 +37,7 @@ Proof. by case: (f i). Qed.
 
 
 Notation "''BI_' n" := (bool * 'I_n)%type
-  (at level 0, n at level 2, format "''BI_' n").
+  (at level 1, n at level 2, format "''BI_' n").
 
 Section SignedInts.
 
@@ -120,7 +120,7 @@ Lemma card_halfset (k : nat) :
 Proof.
 rewrite -sum1dep_card.
 rewrite [LHS](partition_big_idem _ _ (p := fun S : {set 'BI_n} => absval @: S)
-                (Q := fun S : {set 'I_n} => #|S| == k)) => //=; first last.
+                (Q := fun S : {set 'I_n} => #|S| == k)) => //=.
   by move=> S /andP[cS /halfset_absvalP/card_in_imset ->].
 transitivity (\sum_(S  : {set 'I_n} | #|S| == k) 2 ^ k); first last.
   rewrite sum_nat_const /= mulnC; congr(_ * _)%N.
@@ -129,7 +129,7 @@ transitivity (\sum_(S  : {set 'I_n} | #|S| == k) 2 ^ k); first last.
 apply: eq_bigr => /= S /eqP CS.
 rewrite sum1dep_card -[in RHS]CS -card_powerset.
 rewrite -(card_in_imset
-            (f := fun S => [set i : 'I_n | (true, i) \in S])); first last.
+            (f := fun S => [set i : 'I_n | (true, i) \in S])).
   have mem_setabs T (i : 'I_n) : halfset T ->
       (i \in [set absval x | x in T]) = ((true, i) \in T) (+) ((false, i) \in T).
     move=> /halfsetPtf/(_ i) H.
@@ -432,10 +432,10 @@ Lemma RB_of_psK : cancel RB_of_ps ps_of_RB.
 Proof.
 rewrite /RB_of_ps /ps_of_RB => -[p s] /=; congr (_, _).
   apply/permP => i; rewrite /perm_of_RB /=.
-  rewrite perm_of_transfE => [|{}i j];
+  rewrite perm_of_transfE => [{}i j|];
     rewrite !ffunE /= !ffunE /= !ppermE /= !ppermE /=.
-    by case: (tnth s i).
-  by case: (tnth s i) (tnth s j) => -[] /= /perm_inj.
+    by case: (tnth s i) (tnth s j) => -[] /= /perm_inj.
+  by case: (tnth s i).
 apply: eq_from_tnth => i.
 by rewrite tnth_mktuple /= !ppermE /= ppermE /=; case: (tnth s i).
 Qed.
@@ -534,7 +534,7 @@ transitivity
   rewrite !andbT andbC (card_halfset_le hdoms).
   by case: eqP => //= ->; rewrite eq_sym.
 rewrite {cdom_subproof cdom} cardsX card_halfset; congr (_ * _)%N.
-rewrite -(card_in_imset (f := set_perm_of_card k)); first last.
+rewrite -(card_in_imset (f := set_perm_of_card k)).
   move=> /= S T /[!inE] => /andP[cS _]/andP[cT _].
   by apply: set_perm_of_card_inj; rewrite inE.
 transitivity #|setX [set pdoms : {set 'BI_n} | (#|pdoms| == k) && (halfset pdoms)]

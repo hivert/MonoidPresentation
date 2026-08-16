@@ -17,7 +17,7 @@ From HB Require Import structures.
 From Stdlib Require Import Znat BinIntDef Uint63.
 From mathcomp Require Import all_boot all_order.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 Require Import well_founded.
 
@@ -138,9 +138,9 @@ Proof. by []. Qed.
 
 Lemma of_natK n : n < wBnat -> to_nat (of_nat n) = n.
 Proof.
-move=> ltn; rewrite of_Z_spec BinInt.Z.mod_small; first by rewrite Nat2Z.id.
+move=> ltn; rewrite of_Z_spec BinInt.Z.mod_small; last by rewrite Nat2Z.id.
 split; first exact: Nat2Z.is_nonneg.
-by rewrite -(Z2Nat.id wB); first exact/inj_lt/ltP.
+by rewrite -(Z2Nat.id wB); last exact/inj_lt/ltP.
 Qed.
 
 Lemma succ_of_nat n : succ (of_nat n) = of_nat n.+1.
@@ -168,7 +168,7 @@ Proof. by apply/ltP; have := ltZwB i; rewrite Z2Nat.inj_lt. Qed.
 
 Lemma to_natDE x y : to_nat (x + y) = (to_nat x + to_nat y) %% wBnat.
 Proof.
-rewrite add_spec Z2Nat.inj_mod //; last exact: BinInt.Z.add_nonneg_nonneg.
+rewrite add_spec Z2Nat.inj_mod //; first exact: BinInt.Z.add_nonneg_nonneg.
 by rewrite Z2Nat.inj_add // mod_natE.
 Qed.
 Lemma to_natD x y :
@@ -184,7 +184,7 @@ Qed.
 
 Lemma ltSleint x y : (x < y + 1)%O -> (x <= y)%O.
 Proof.
-move=> /[dup] H; rewrite ltEint -addn1 -to_nat1 to_natD.
+move=> /[dup] H; rewrite ltEint -addn1 -to_nat1 to_natD; first last.
   by rewrite to_nat1 !addn1 ltnS -leEint.
 rewrite to_nat1 addn1 ltnNge; apply/negP => Habs.
 suff {H} Heq : y + 1 = 0 by move: H; rewrite Heq ltEint to_nat0.
@@ -218,7 +218,7 @@ Qed.
 
 Lemma to_natME x y : to_nat (x * y) = (to_nat x * to_nat y) %% wBnat.
 Proof.
-rewrite mul_spec Z2Nat.inj_mod //; last exact: BinInt.Z.mul_nonneg_nonneg.
+rewrite mul_spec Z2Nat.inj_mod //; first exact: BinInt.Z.mul_nonneg_nonneg.
 by rewrite Z2Nat.inj_mul // mod_natE.
 Qed.
 Lemma to_natM x y :
@@ -344,11 +344,10 @@ Definition flatten_is_longer t1 t2 := all_nil (drop_size_flatten t1 t2).
 Lemma all_nil_flattenP t : reflect (flatten t = [::]) (all_nil t).
 Proof.
 rewrite /all_nil; apply (iffP allP); elim: t => //= t0 t IHt.
-  move=> Hin; rewrite IHt ?cats0.
-    have {}/Hin : t0 \in t0 :: t by rewrite inE eqxx.
-    by case: t0.
-  move=> s sint.
-  by have {}/Hin : s \in t0 :: t by rewrite inE sint orbT.
+  move=> Hin; rewrite IHt ?cats0 => [s sint|].
+    by have {}/Hin : s \in t0 :: t by rewrite inE sint orbT.
+  have {}/Hin : t0 \in t0 :: t by rewrite inE eqxx.
+  by case: t0.
 case: t0 => //; rewrite cat0s => {}/IHt Hin s.
 by rewrite inE => /orP[/eqP-> // | /Hin].
 Qed.

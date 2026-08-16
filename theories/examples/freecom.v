@@ -18,7 +18,7 @@ From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq path.
 From mathcomp Require Import choice bigop fintype finfun finset ssralg tuple.
 From mathcomp Require Import order monoid.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 Require Import monoids present enumnf monpres sizelexi.
 
@@ -123,7 +123,7 @@ Proof.
 move=> uin; apply/idP/idP.
   move/mem_words_FCM_presP: uin.
   case: u => [|u0 u] //=; elim: u u0 => //= u1 u IHu u0 uin /[dup].
-  move/(infix_normal (infix_drop _ 1)) => /= {}/IHu ->; first last.
+  move/(infix_normal (infix_drop _ 1)) => /= {}/IHu ->.
     by move=> i iin; apply uin; move: iin; rewrite !inE => -> /[!orbT].
   move/(infix_normal (infix_take _ 2)) => /=.
   rewrite andbT take0 leqNgt; apply contraL => ltu10.
@@ -298,7 +298,7 @@ rewrite flatten_prodE big_map gmulf_prod /=.
 apply: eq_from_tnth => i; rewrite tnth_prod.
 have iin : \val i \in iota 0 n by rewrite mem_iota /= add0n ltn_ord.
 rewrite (bigD1_seq (\val i) iin) /= ?iota_uniq //.
-rewrite big1 ?addn0 => [|j /negbTE neqij]; first last.
+rewrite big1 ?addn0 => [j /negbTE neqij |].
   by rewrite tnth_nseq eq_sym neqij mul0n.
 by rewrite tnth_nseq eqxx mul1n -tnth_nth.
 Qed.

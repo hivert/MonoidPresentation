@@ -18,7 +18,7 @@ From Stdlib Require Import Znat BinIntDef Uint63.
 From Stdlib Require Import -(notations) PArray.
 From mathcomp Require Import all_boot all_order.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 (* Workaround for MathComp / PArray notation incompatibilities *)
 Notation "t .[ i ]" := (get t i).
@@ -148,9 +148,10 @@ apply (iffP and3P) => [[ /orP eqlen def0 /allP] | [eqlen def0]] /= trienth.
     by case: (default a) def0.
   apply/allP => n; rewrite mem_iota /= add0n => ltnsz.
   have /of_natK eqn : n < wBnat.
-    apply: (ltn_trans ltnsz); apply/ltP; rewrite -Z2Nat.inj_lt; last by [].
-    * by case/andP: le_trielen => _ /lebP/(BinInt.Z.le_lt_trans _); apply.
+    apply: (ltn_trans ltnsz); apply/ltP; rewrite -Z2Nat.inj_lt.
     * by rewrite -to_Z_0; apply/lebP; apply: le0int.
+    * by [].
+    * by case/andP: le_trielen => _ /lebP/(BinInt.Z.le_lt_trans _); apply.
   by move: ltnsz; rewrite -{1}eqn -ltEint => /trienth.
 Qed.
 
@@ -280,24 +281,24 @@ elim: w v t => [| w0 w IHw] [|v0 v] [|x t] //=.
 - move=> _; case/andP=> [ltv0 {}/IHw Hrec].
   (* Duplication here *)
   case: eqP => /= [{w0}-> | neq].
-    rewrite get_set_same; last by rewrite length_make_trielen.
+    rewrite get_set_same; first by rewrite length_make_trielen.
     by rewrite {}Hrec /=; case: (w == v) => /=; case w.
   by rewrite (get_set_other _ _ _ _ _ (not_eq_sym neq)) get_make /=; case w.
 - case/flarrayP => eqlen eqdef /= fltrec.
   case/andP=> [ltv0 {}/IHw Hrec].
   case: eqlen => [len0 | leneq] /=.
-    rewrite len0 /= [t.[w0]]get_out_of_bounds; first last.
+    rewrite len0 /= [t.[w0]]get_out_of_bounds.
       by rewrite len0 ltEintb.
     (* Duplication here *)
     case: eqP => /= [{w0}-> | neq] /=.
-      rewrite get_set_same; last by rewrite length_make_trielen; exact: ltv0.
+      rewrite get_set_same; first by rewrite length_make_trielen; exact: ltv0.
       by rewrite -Hrec eqdef.
     rewrite (get_set_other _ _ _ _ _ (not_eq_sym neq)) get_make /= eqdef.
     by case w.
   rewrite leneq (negbTE len_neq0).
   (* Duplication here *)
   case: eqP => /= [{w0}-> | neq].
-    rewrite get_set_same; last by rewrite leneq; exact: ltv0.
+    rewrite get_set_same; first by rewrite leneq; exact: ltv0.
     by move/(_ _ ltv0): fltrec => /Hrec.
   by rewrite (get_set_other _ _ _ _ _ (not_eq_sym neq)).
 Qed.
@@ -345,12 +346,12 @@ apply: array_ext => [|i|].
 - by rewrite !length_set.
 - rewrite !length_set.
   case: (altP (v0 =P i)) => [{i}<- | /eqP neqv0i] lti.
-    rewrite ?get_set_same ?length_make_trielen //; first last.
+    rewrite ?get_set_same ?length_make_trielen //.
       by rewrite length_set.
     case: (altP (w0 =P v0)) => [eqv0w0 | /eqP neqv0w0].
       subst w0; rewrite ?get_set_same ?length_make_trielen //.
-        by apply IH => //; move: neq; apply contra => /eqP ->.
-      by rewrite length_set.
+        by rewrite length_set.
+      by apply IH => //; move: neq; apply contra => /eqP ->.
     rewrite get_set_other // get_set_same ?length_make_trielen //.
     by rewrite get_set_other // get_make.
   rewrite (get_set_other _ _ v0 i) //.
@@ -478,10 +479,10 @@ elim: R corr Hpref => [// | [/= r1 r2 R IHR]].
 case/andP => /andP[allr1 allr2] {}/IHR Hrec Hget.
 case: (boolP (prefix r1 w)) => Hpref.
   exfalso; move/(_ _ Hpref): Hget => /=.
-  rewrite get_updatetrie //=; last exact: is_flmktrie.
+  rewrite get_updatetrie //=; first exact: is_flmktrie.
   by rewrite eqxx.
 apply: Hrec => v {}/Hget.
-rewrite get_updatetrie //=; last exact: is_flmktrie.
+rewrite get_updatetrie //=; first exact: is_flmktrie.
 by case: eqP.
 Qed.
 
@@ -500,15 +501,15 @@ case/andP => /andP[allr1 allr2] {}/IHR Hrec found getpref.
 case: (boolP (prefix r1 v1)) => [Hpref| npref].
   case: (altP (r1 =P v1)) => [eqr1 {Hpref} |].
     subst r1; move: found.
-    rewrite get_updatetrie //= ?eqxx => [[<-]|]; last exact: is_flmktrie.
+    rewrite get_updatetrie //= ?eqxx => [|[<-]]; first exact: is_flmktrie.
     by rewrite inE drop_size cats0 eqxx.
   move=> /(getpref _ Hpref).
-  by rewrite get_updatetrie //= ?eqxx => [//|]; last exact: is_flmktrie.
+  by rewrite get_updatetrie //= ?eqxx; first exact: is_flmktrie.
 have {npref} neqr1v1 : r1 != v1 by case: eqP npref => // ->; rewrite prefix_refl.
-move: found; rewrite get_updatetrie //=; last exact: is_flmktrie.
+move: found; rewrite get_updatetrie //=; first exact: is_flmktrie.
 rewrite eq_sym (negbTE neqr1v1) => Hget.
 apply: Hrec => // v /getpref/[apply].
-rewrite get_updatetrie //=; last exact: is_flmktrie.
+rewrite get_updatetrie //=; first exact: is_flmktrie.
 by case: eqP.
 Qed.
 
@@ -600,7 +601,7 @@ have foldlmaxlt : (foldl max 0 (pgen P) < max_length)%O.
   by rewrite ltEint maxEint gtn_max -!ltEint lti ltg0.
 apply/andP; split; first last.
   by rewrite /pres_trielen; apply ltleSint; exact: foldlmaxlt.
-rewrite /pres_trielen ltEint to_nat0 to_natD; first by rewrite addnS ltnS.
+rewrite /pres_trielen ltEint to_nat0 to_natD; last by rewrite addnS ltnS.
 rewrite addn1.
 move: foldlmaxlt; rewrite ltEint => /leq_ltn_trans; apply.
 by apply/ltP; rewrite -Z2Nat.inj_lt.
@@ -614,8 +615,8 @@ have : (0 < max_length)%O by [].
 elim: (pgen P) (0) => // [g0 g IHg] /= i lti.
 case/andP => ltg0 alllt; apply/andP; split; first last.
   by apply: IHg => //; rewrite ltEint maxEint gtn_max -!ltEint lti ltg0.
-elim: g alllt {IHg} i lti g0 ltg0 => [| g1 g IHg] /=.
-  move=> _ i lti g ltg; rewrite ltEint to_natD to_nat1 addn1 maxEint.
+elim: g alllt {IHg} i lti g0 ltg0 => [_ i lti g ltg | g1 g IHg] /=.
+  rewrite ltEint to_natD to_nat1 addn1 maxEint; first last.
     by rewrite ltnS leq_maxr.
   apply: (leq_trans (n := (to_nat max_length).+1)).
     by rewrite ltnS gtn_max -!ltEint lti ltg.

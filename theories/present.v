@@ -18,7 +18,7 @@ From HB Require Import structures.
 From mathcomp Require Import ssreflect ssrbool ssrfun ssrnat seq eqtype
   choice path bigop monoid.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 Require Import monoids factor well_founded.
 
@@ -33,8 +33,8 @@ Reserved Notation "'{' 'rewmorph' U '->' V '}'"
 Reserved Notation "'{' 'presmorph' U '->' V '}'"
   (at level 0, U at level 98, V at level 99,
    format "{ 'presmorph'  U  ->  V }").
-Reserved Notation "x '~>' y" (at level 0, format "x '~>' y").
-Reserved Notation "x '~>*' y" (at level 0, format "x '~>*' y").
+Reserved Notation "x '~>' y" (at level 1, format "x '~>' y").
+Reserved Notation "x '~>*' y" (at level 1, format "x '~>*' y").
 
 #[warning="-postfix-notation-not-level-1"]
 Reserved Notation "x = y %[mod e ]" (at level 70, y at next level,
@@ -231,7 +231,7 @@ apply (iffP idP); elim: u v => [| a u IHu] v /=.
 - rewrite mem_cat => -[pre suf [r1 r2] /= /[dup] equ-> {v}-> rinR].
   case: pre equ => [/=| b pre /= [{b}<-]] equ; apply/orP.
     by left; apply/rewrites_frontP; exists suf (r1, r2).
-  right; rewrite mem_map; last by move=> ? ? [].
+  right; rewrite mem_map; first by move=> ? ? [].
   by apply: IHu; rewrite {}equ; exists pre suf (r1, r2).
 Qed.
 Lemma rewrites_front_impl R u v :
@@ -444,7 +444,7 @@ case/lastP: pathxy Hy => [/= -> _ | pathxz z]; first by exists [::].
 rewrite last_rcons belast_rcons rev_cons => {y}-> Hpath.
 exists (rcons (rev pathxz) x); last by rewrite last_rcons.
 set rel := (X in path X _ _) in Hpath.
-rewrite (eq_path (e' := rel)) /=; first exact: Hpath.
+rewrite (eq_path (e' := rel)) /=; last exact: Hpath.
 by rewrite /rel => u v; exact: rewrites_sym.
 Qed.
 Lemma rewrites_to_symE x y : rewrites_to x y <-> rewrites_to y x.
@@ -505,14 +505,14 @@ rewrite -{2}(map_id R) -(eq_map swapK) (map_comp swap swap).
 exact: impl.
 Qed.
 Lemma rewrites_undirected R u v :
-  u \in (rewrites (undirected R)) v =
+  (u \in (rewrites (undirected R)) v) =
           (u \in rewrites R v) || (v \in rewrites R u).
 Proof. by rewrite rewrites_cat mem_cat rewrites_map_swap. Qed.
 
 Variable R : relat.
 
 Lemma mem_undirected u v :
-  (u, v) \in undirected R = ((u, v) \in R) || ((v, u) \in R).
+  ((u, v) \in undirected R) = ((u, v) \in R) || ((v, u) \in R).
 Proof.
 rewrite mem_cat; congr orb.
 by rewrite -/(swap (v, u)) (mem_map swap_inj).
@@ -676,7 +676,7 @@ by move=> /orP[]/eqP ->.
 Qed.
 
 Lemma words_of_cat R u v :
-  u ++ v \in words_of R = (u \in words_of R) && (v \in words_of R).
+  (u ++ v \in words_of R) = (u \in words_of R) && (v \in words_of R).
 Proof. by rewrite /words_of /= !inE all_cat. Qed.
 
 Lemma rewrites_words_ofE R u v :
@@ -981,9 +981,9 @@ Proof.
 move=> wa.
 have wRSa : eqRS a \in words_of S by apply: rewmorph_inP.
 have := canmor eqST wRSa; rewrite -(isopres_invP eqRS) /=.
-- by move/equiv_trans; apply; apply canmor.
 - by do 3! apply: rewmorph_inP.
 - exact: rewmorph_inP.
+- by move/equiv_trans; apply; apply canmor.
 Qed.
 
 Fact invmor_trans c :
@@ -993,8 +993,8 @@ Proof.
 move=> wc.
 have wiSTc : inv eqST c \in words_of S by apply: rewmorph_inP.
 have := caninv eqRS wiSTc; rewrite -(isopres_invP eqST) //=.
-- by move/(equiv_trans _); apply; apply canmor; do 3! apply: rewmorph_inP.
 - by do 4! apply: rewmorph_inP.
+- by move/(equiv_trans _); apply; apply canmor; do 3! apply: rewmorph_inP.
 Qed.
 Definition isopres_trans := IsoPres canmor_trans invmor_trans.
 
@@ -1786,7 +1786,7 @@ Proof.
 rewrite /spair_confluence_dec /=.
 case: allP => [/= nonpair | //].
 rewrite (eq_all (a2 := fun p => (norfuel (expfuel fuel) p.1).1
-                                == (norfuel (expfuel fuel) p.2).1)); first last.
+                                == (norfuel (expfuel fuel) p.2).1)).
   by move=> u; rewrite !norfuel2E.
 rewrite filter_rev_trE all_rev.
 have {nonpair}/spair_confluence loc_confl : forall u v, npair R u v -> u = v.

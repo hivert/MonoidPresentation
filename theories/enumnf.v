@@ -17,7 +17,7 @@ From HB Require Import structures.
 From mathcomp Require Import ssreflect ssrbool ssrfun ssrnat seq eqtype
   choice path bigop monoid.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 Require Import factor monoids present monpres.
 
@@ -224,7 +224,7 @@ rewrite /normal /= -nilpE cat_nilp !map_nilp !nilpE -/(normal _ u).
 rewrite [X in [&& _, _ & X]]andbC !andbA andbC -!andbA -/(normal_sz n u) andbC.
 case/andP => /[dup] unorf {}/Hn cunorf /eqP rew0.
 rewrite count_filter /normal /= count_flatten sumnE 2!big_map.
-rewrite (bigD1_seq _ u0P (uniq_pgen P)) /= big1_seq ?addn0; first last.
+rewrite (bigD1_seq _ u0P (uniq_pgen P)) /= big1_seq ?addn0.
   move=> /= i /andP[/negbTE neq _].
   rewrite -count_filter; apply/count_memPn/negP.
   rewrite mem_filter => /andP[_ /mapP[/= x _ /eqP]].

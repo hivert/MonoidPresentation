@@ -18,7 +18,7 @@ From mathcomp Require Import ssreflect ssrfun ssrbool eqtype ssrnat seq tuple.
 From mathcomp Require Import choice bigop fintype finfun finset ssralg monoid.
 From mathcomp Require Import fingroup perm binomial.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 Set Implicit Arguments.
 Unset Strict Implicit.
@@ -268,7 +268,7 @@ Implicit Type (f g : aT -> option rT).
 Definition pdom f := [set x | f x].
 Definition pcodom f := [set y in pmap f (enum aT)].
 
-Lemma mem_pdom f x : x \in pdom f = f x.
+Lemma mem_pdom f x : (x \in pdom f) = f x.
 Proof. by rewrite inE. Qed.
 Lemma pcodomP f y : reflect (exists x, f x = Some y) (y \in pcodom f).
 Proof.
@@ -459,7 +459,7 @@ Proof. by rewrite (eq_pcodom (@ppermM s t)); apply: pcodom_comp_subset. Qed.
 
 Lemma card_pcodomE s : #|pcodom s| = #|pdom s|.
 Proof.
-rewrite -[RHS](card_in_imset (f := s)); first last.
+rewrite -[RHS](card_in_imset (f := s)).
   by move=> i j; rewrite !mem_pdom => /pperm_inj/[apply]; apply.
 rewrite -[LHS](card_imset _ Some_inj); apply eq_card => /= z.
 apply/imsetP/imsetP=> [[y /pcodomP[x /[dup] eqsx <- {z}->]] | [x]].
@@ -548,10 +548,10 @@ rewrite !cast_permE esymK; apply: val_inj; rewrite /= ppermE ffunE /=.
 rewrite pcodom_of_pdoms_perm.
 rewrite /= -compA !obindEapp !oapp_comp /= -!obindEapp /=.
 set x := (X in p X); set y := (X in omap _ X); suff -> : y = Some x.
-  rewrite /= onthE index_uniq //; first last.
-    by rewrite (map_inj_uniq Some_inj) enum_uniq.
-  by rewrite size_map -cardE -eqdoms ltn_ord.
-rewrite {}/x {}/y insubT => [| Hind].
+  rewrite /= onthE index_uniq //.
+    by rewrite size_map -cardE -eqdoms ltn_ord.
+  by rewrite (map_inj_uniq Some_inj) enum_uniq.
+rewrite {}/x {}/y insubT => [Hind|]; first last.
   by rewrite cardE index_mem mem_enum -pdom_of_pdoms_perm enum_valP.
 congr Some; apply: val_inj => /=.
 rewrite (enum_val_nth (enum_val i)) {2}pdom_of_pdoms_perm.
@@ -572,7 +572,7 @@ have /[dup] xin : x \in enum (pdom s) by rewrite !mem_enum mem_pdom eqsx.
 rewrite -index_mem -cardE => indx; rewrite insubT /=.
 have := enum_val_perm_dom (Ordinal indx).
 rewrite !(enum_val_nth x) /= nth_index // -eqsx => ->.
-rewrite onthE (nth_map x) /=; first last.
+rewrite onthE (nth_map x) /=.
   by rewrite -cardE card_pcodomE.
 by congr (Some (nth _ _ (perm_pdom _ _))); apply: val_inj.
 Qed.
@@ -821,7 +821,7 @@ Qed.
 Lemma perm_to_transfK : cancel perm_to_transf perm_of_transf.
 Proof.
 case=> [/= f pff]; apply/permP=> x /=.
-by rewrite perm_of_transfE ?perm_to_transfE; last exact/injectiveP.
+by rewrite perm_of_transfE ?perm_to_transfE; first exact/injectiveP.
 Qed.
 
 End PermToTransf.
@@ -879,7 +879,7 @@ Proof. by apply/is_Some_permP=> x; rewrite perm_to_ppermE. Qed.
 Lemma perm_of_ppermK : {in pperm_is_perm, cancel perm_of_pperm perm_to_pperm}.
 Proof.
 move=> f /is_Some_permP allSome; apply/ppermP => x.
-rewrite perm_to_ppermE /perm_of_pperm perm_of_transfE; first last.
+rewrite perm_to_ppermE /perm_of_pperm perm_of_transfE.
   rewrite /of_ptransf => {}x y /=; rewrite !ffunE ppvalE /= => Heq.
   apply: (pperm_inj1 (allSome x)).
   by case: (f x) (f y) (allSome x) (allSome y) Heq => [fx | //] [fy | //] _ _ ->.
@@ -910,7 +910,7 @@ HB.instance Definition _ := Finite.on type.
 Let onerel : type := [set p | p.1 == p.2].
 Let mulrel f g : type :=
       [set p | [exists (y | (p.1, y) \in f), (y, p.2) \in g]].
-Lemma onerelE x y : (x, y) \in onerel = (x == y).
+Lemma onerelE x y : ((x, y) \in onerel) = (x == y).
 Proof. by rewrite inE. Qed.
 Lemma mulrelP f g x y :
   reflect (exists2 z : T, (x, z) \in f & (z, y) \in g) ((x, y) \in mulrel f g).
@@ -946,7 +946,7 @@ Section Theory.
 Variable (T : finType).
 Implicit Types (f g h : type T).
 
-Lemma onerelE x y : (x, y) \in (1 : type T) = (x == y).
+Lemma onerelE x y : ((x, y) \in (1 : type T)) = (x == y).
 Proof. exact: onerelE. Qed.
 Lemma mulrelP f g x y :
   reflect (exists2 z : T, (x, z) \in f & (z, y) \in g) ((x, y) \in f * g).

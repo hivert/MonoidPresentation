@@ -18,7 +18,7 @@ From HB Require Import structures.
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype choice ssrnat
   seq order monoid.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 Require Import well_founded monoids present factor rewcert sizelexi.
 
@@ -55,7 +55,7 @@ suff : all (predC G) (take i u).
   by exists (nth x0 u i) (take i u) (drop i.+1 u).
 apply/allP => x /[dup] xin.
 rewrite -{1}index_mem size_take ltiu => {}/before /=.
-have:= xin => /(nth_index a); rewrite nth_take => [-> -> //|].
+have:= xin => /(nth_index a); rewrite nth_take => [|-> -> //].
 have:= size_take i u; rewrite ltiu => {2}<-.
 by rewrite index_mem.
 Qed.

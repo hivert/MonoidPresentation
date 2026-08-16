@@ -15,7 +15,7 @@
 (******************************************************************************)
 From mathcomp Require Import ssreflect ssrfun ssrbool eqtype choice ssrnat seq.
 
-Set SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
+Unset SsrOldRewriteGoalsOrder.  (* change to Unset and remove the line when requiring MathComp >= 2.6 *)
 
 Set Implicit Arguments.
 Unset Strict Implicit.
@@ -160,7 +160,7 @@ Qed.
 
 Lemma cat_cut2E r : all (fun p => p.1 ++ p.2 == r) (cut2 r).
 Proof. by rewrite /cut2 all_mapT //= => i; rewrite cat_take_drop. Qed.
-Lemma mem_cut2 r u v : (u, v) \in cut2 r = (u != [::]) && (u ++ v == r).
+Lemma mem_cut2 r u v : ((u, v) \in cut2 r) = (u != [::]) && (u ++ v == r).
 Proof.
 apply/mapP/andP => /=[[i] | [uneq /eqP equ]].
   rewrite mem_iota add1n ltnS => Hi [{u}-> {v}->].
@@ -231,14 +231,14 @@ Lemma cut3_uniq u : uniq (cut3 u).
 Proof.
 elim: u => // u0 u IHu; rewrite cut_consE cat_uniq.
 apply/and3P; split.
-- rewrite map_inj_uniq; first exact: cut2_uniq.
+- rewrite map_inj_uniq; last exact: cut2_uniq.
   by move=> /= -[v1 v2][w1 w2]/= [-> ->].
 - apply/negP => /hasP[x]/mapP[y _ {x}->].
   by case/mapP=> [z _ []].
 - by rewrite map_inj_uniq // => /= -[[a1 a2] a3][[b1 b2] b3]/= [-> -> ->].
 Qed.
 Lemma mem_cut3 r u v w :
-  (u, v, w) \in cut3 r = (v != [::]) && (u ++ v ++ w == r).
+  ((u, v, w) \in cut3 r) = (v != [::]) && (u ++ v ++ w == r).
 Proof.
 elim: r u v w => [/= | r0 r IHr] u v w.
   by rewrite in_nil; case: u; case: v.
